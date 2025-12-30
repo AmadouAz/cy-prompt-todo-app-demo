@@ -40,8 +40,10 @@ export default function TodoApp() {
   const [sortBy, setSortBy] = useState<SortBy>('date');
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [editText, setEditText] = useState('');
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       try {
@@ -53,8 +55,10 @@ export default function TodoApp() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
+    if (isClient) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+  }, [todos, isClient]);
 
   const addTodo = () => {
     if (!newTodoText.trim()) return;
@@ -131,6 +135,10 @@ export default function TodoApp() {
   }, [todos, searchQuery, sortBy]);
 
   const completedCount = todos.filter((t) => t.completed).length;
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
